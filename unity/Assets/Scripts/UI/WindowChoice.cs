@@ -11,7 +11,10 @@ namespace BakAgain.UI {
         public static WindowChoice Current => new(Screen.fullScreen, new Vector2Int(Screen.width, Screen.height));
 
         /// <summary>The size of the screen the window is on.</summary>
-        private static Vector2Int Desktop => new(Screen.mainWindowDisplayInfo.width, Screen.mainWindowDisplayInfo.height);
+        /// <remarks><c>mainWindowDisplayInfo</c> throws on Android.</remarks>
+        private static Vector2Int Desktop => Application.isMobilePlatform
+            ? new(Screen.currentResolution.width, Screen.currentResolution.height)
+            : new(Screen.mainWindowDisplayInfo.width, Screen.mainWindowDisplayInfo.height);
 
         /// <summary>The sizes to choose from: what the screen offers, its own size, and the window's now.</summary>
         public static IReadOnlyList<Vector2Int> Offered(WindowChoice now) =>
