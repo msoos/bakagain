@@ -110,7 +110,7 @@ namespace BakAgain.Book {
                                      || dir == BakAgain.UI.InputCore.NavDirection.Previous)
                     ? PageNavigation.Backward
                     : PageNavigation.Forward,
-                anyIntentActivates: true);
+                anyIntentActivates: true) { SkipNeedsDoubleTap = true };
             _stack.Push(pageLayer);
             // No pointer while a book is open: displayBook hides it once each page is presented
             // (displayBook @0x4c91b). Over the page our book canvas covered it anyway; in the pillars it showed.

@@ -8,6 +8,8 @@ namespace BakAgain.UI.InputCore {
         bool WantsFocus { get; }
         // A pad's cursor comes on by itself while this layer is on top (TASK-863, IWantsPadCursor).
         bool WantsPadCursor => false;
+        // A finger must tap twice for its Skip, so a stray tap cannot turn a page being read.
+        bool SkipNeedsDoubleTap => false;
         // Handle a discrete intent routed to this layer. Returns true if consumed.
         bool HandleIntent(UiIntent intent);
         void OnPushed();

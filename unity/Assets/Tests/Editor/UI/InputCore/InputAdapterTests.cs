@@ -739,6 +739,33 @@ namespace BakAgain.Tests.Editor.UI.InputCore {
         }
 
         [Test]
+        public void OnAPageBeingRead_AFingerSkipsOnlyWithADoubleTap_AMouseWithOneClick() {
+            InputSystem.AddDevice<Touchscreen>();
+            Mouse mouse = InputSystem.AddDevice<Mouse>();
+            var spy = new SpyCommands { TopLayer = new ActionLayer("page", null, null) { SkipNeedsDoubleTap = true } };
+            InputAdapter adapter = StartedAdapter(spy);
+            void Tap(double at) {
+                currentTime = at;
+                BeginTouch(1, new UnityEngine.Vector2(100, 100));
+                EndTouch(1, new UnityEngine.Vector2(100, 100));
+            }
+            try {
+                Tap(1.0);
+                Tap(3.0);
+                Assert.IsEmpty(spy.Calls, "two slow taps are not a double tap");
+                Tap(3.2);
+                CollectionAssert.AreEqual(new[] { "Skip" }, spy.Calls);
+                Tap(3.4);
+                Assert.AreEqual(1, spy.Calls.Count, "a third tap does not turn a second page");
+                Press(mouse.leftButton);
+                Release(mouse.leftButton);
+                Assert.AreEqual(2, spy.Calls.Count);
+            } finally {
+                adapter.Dispose();
+            }
+        }
+
+        [Test]
         public void Click_DoesNotSkip_WhenTopLayerChangedBetweenPressAndRelease() {
             Mouse mouse = InputSystem.AddDevice<Mouse>();
             var spy = new SpyCommands();

@@ -162,10 +162,25 @@ namespace BakAgain.UI.InputCore {
                 _clickArmedTop = _commands.TopLayer;
                 return;
             }
-            if (_clickArmed && ReferenceEquals(_commands.TopLayer, _clickArmedTop)) {
+            if (_clickArmed && ReferenceEquals(_commands.TopLayer, _clickArmedTop) && TapCounts(ctx)) {
                 _commands.Skip();
             }
             _clickArmed = false;
+        }
+
+        private const double DoubleTapSeconds = 0.5;
+        private IInputLayer _tappedTop;
+        private double _tappedAt;
+
+        private bool TapCounts(InputAction.CallbackContext ctx) {
+            IInputLayer top = _commands.TopLayer;
+            if (top is not { SkipNeedsDoubleTap: true } || ctx.control?.device is not Touchscreen) {
+                return true;
+            }
+            bool second = ReferenceEquals(top, _tappedTop) && ctx.time - _tappedAt <= DoubleTapSeconds;
+            _tappedTop = second ? null : top;
+            _tappedAt = ctx.time;
+            return second;
         }
 
         // One MoveFocus per press of a direction key (the arrows, the dpad or the stick by default).

@@ -2698,7 +2698,7 @@ namespace BakAgain.UI {
                     // `onMove` swallows the arrows, `anyIntentActivates` takes everything else.
                     var narrativeLayer = new BakAgain.UI.InputCore.ActionLayer(
                         "dialog-narrative", () => dismissed = true, () => dismissed = true,
-                        onMove: _ => { }, anyIntentActivates: true);
+                        onMove: _ => { }, anyIntentActivates: true) { SkipNeedsDoubleTap = true };
                     _stack?.Push(narrativeLayer);
                     _dialogLayer = narrativeLayer;
                     mine = narrativeLayer;
@@ -2933,6 +2933,10 @@ namespace BakAgain.UI {
         // pagination half of WaitForDialogInput @0x483a8 is ported: the narrative branch above
         // loops on GameTextBlock.LinesRemaining and suppresses the deadline while any remain
         // (ExecuteDialog @0x494bb). The CHOICE branch does not page yet — see TASK-389.
+        /// <summary>On a phone or handheld no page turns itself, whatever the text speed or the record says
+        /// (not in the original).</summary>
+        internal static bool? PagesWaitOverride;
+
         /// <summary>
         /// How long this entry's panel should hold before dismissing itself, from the player's
         /// text-speed preference and the amount of text — null at Slow, which waits for input,
@@ -2941,6 +2945,9 @@ namespace BakAgain.UI {
         /// the engine's tick rate comes from.
         /// </summary>
         private double? PageDeadlineFor(DialogEntry entry, GameTextBlock body, bool lastPage, bool paged) {
+            if (PagesWaitOverride ?? Application.isMobilePlatform) {
+                return null;
+            }
             GameData.Resources.Config.Preferences prefs = _preferences?.Current;
             if (prefs == null) {
                 return null; // no preferences yet: behave as Slow and wait for the player
@@ -3042,7 +3049,7 @@ namespace BakAgain.UI {
                     // Same rule as the narrative layer above: any key but an arrow turns the page.
                     var pageLayer = new BakAgain.UI.InputCore.ActionLayer(
                         LayerIdPrefix + "page", () => turned = true, () => turned = true,
-                        onMove: _ => { }, anyIntentActivates: true);
+                        onMove: _ => { }, anyIntentActivates: true) { SkipNeedsDoubleTap = true };
                     _stack?.Push(pageLayer);
                     try {
                         // No deadline: while lines remain the original passes 0 in place of the
@@ -3097,7 +3104,9 @@ namespace BakAgain.UI {
                 if (scrim.HasPointerCapture(evt.pointerId)) {
                     scrim.ReleasePointer(evt.pointerId);
                 }
-                if (capturedPointer == evt.pointerId) {
+                // A finger's double tap arrives as the adapter's Skip.
+                if (capturedPointer == evt.pointerId
+                    && evt.pointerType != UnityEngine.UIElements.PointerType.touch) {
                     pointerDismissed = true;
                 }
             }

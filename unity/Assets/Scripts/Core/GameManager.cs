@@ -27,6 +27,8 @@ namespace BakAgain.Core
 
         public async UniTask StartGame()
         {
+            // Android dims and locks the screen under a long page otherwise.
+            UnityEngine.Screen.sleepTimeout = UnityEngine.SleepTimeout.NeverSleep;
             try {
                 // *** BEFORE ANY FLOW RUNS. *** PreferencesService.Current is a lazy getter that
                 // manufactures a Preferences from its C# field initializers and stamps it
