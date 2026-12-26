@@ -58,6 +58,25 @@ public class FullMapTowns : IResource {
         return -1;
     }
 
+    /// <summary>How far from a town's icon a finger still finds it, canonical px (not in the original).</summary>
+    public const int TouchRadius = 80;
+
+    /// <summary>The town whose icon's centre is nearest the canonical point, within <see cref="TouchRadius"/>, or -1.</summary>
+    public int TownNear(int x, int y) {
+        int nearest = -1;
+        long best = (long)TouchRadius * TouchRadius;
+        for (int i = 0; i < Towns.Count; i++) {
+            long dx = x - (Towns[i].X - ((IconWidth - IconAnchorX) >> 1) + (IconWidth / 2));
+            long dy = y - (Towns[i].Y - ((IconHeight - IconAnchorY) >> 1) + (IconHeight / 2));
+            long distance = (dx * dx) + (dy * dy);
+            if (distance <= best && (nearest < 0 || distance < best)) {
+                nearest = i;
+                best = distance;
+            }
+        }
+        return nearest;
+    }
+
     /// <summary>
     /// The name of the town whose icon covers the party's own full-map marker, or null: the same
     /// hover test (<see cref="TownAt"/>) at the marker's position. The marker moves per map tile, so

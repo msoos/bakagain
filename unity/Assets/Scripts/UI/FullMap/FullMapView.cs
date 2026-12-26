@@ -195,19 +195,21 @@ namespace BakAgain.UI.FullMap {
             AnimateMarker();
             // The shared pointer seam (InputDriver), so a test or the driver's fake pointer reaches it.
             BakAgain.UI.InputCore.IPointer pointer = BakAgain.UI.InputCore.InputDriver.Pointer;
-            PollExitButton(pointer);
-            if (!_hoverEnabled || _towns == null || pointer == null || !pointer.CanPoint || backgroundImage == null) {
+            Vector2? at = PointedAt(pointer);
+            PollExitButton(pointer, at);
+            if (!_hoverEnabled || _towns == null || at == null || backgroundImage == null) {
                 return;
             }
             int town = -1;
             RectTransform map = backgroundImage.rectTransform;
-            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(map, pointer.ScreenPosition, null, out Vector2 local)
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(map, at.Value, null, out Vector2 local)
                 && map.rect.width > 0f && map.rect.height > 0f) {
                 // Canonical 1600x1200, top-left origin — the space the town table is in.
                 int x = Mathf.FloorToInt((local.x - map.rect.xMin) / map.rect.width * BakAgain.Graphics.Canonical.Width);
                 int y = Mathf.FloorToInt((map.rect.yMax - local.y) / map.rect.height * BakAgain.Graphics.Canonical.Height);
                 int note = NoteAt(x, y);
-                town = note >= 0 ? NoteHoverBase + note : _towns.TownAt(x, y);
+                town = note >= 0 ? NoteHoverBase + note
+                    : _touched.HasValue ? _towns.TownNear(x, y) : _towns.TownAt(x, y);
             }
             if (town != _hoverTown) {
                 _hoverTown = town;
@@ -219,16 +221,43 @@ namespace BakAgain.UI.FullMap {
             }
         }
 
+        private Vector2? _touched;
+        private Vector2 _pointerWhenTouched;
+
+        /// <summary>
+        /// Where the player points: the last touch until a mouse or the pad cursor acts, else that pointer.
+        /// </summary>
+        /// <remarks>On a handheld the pad cursor is the <c>IPointer</c> here, so its position never
+        /// follows a finger; and a tapped town keeps its name after the finger lifts.</remarks>
+        private Vector2? PointedAt(BakAgain.UI.InputCore.IPointer pointer) {
+            if (pointer == null || !pointer.CanPoint) {
+                return null;
+            }
+            if (pointer.Fingers.Count > 0) {
+                _touched = pointer.Fingers[0].Position;
+                _pointerWhenTouched = pointer.ScreenPosition;
+            } else if (!pointer.IsPresent) {
+                // A tap shorter than a frame is never among the fingers.
+                if (pointer.Primary.ReleasedThisFrame) {
+                    _touched = pointer.ScreenPosition;
+                }
+            } else if (_touched.HasValue && (pointer.Primary.PressedThisFrame || pointer.Secondary.PressedThisFrame
+                || (pointer.ScreenPosition - _pointerWhenTouched).sqrMagnitude > 4f)) {
+                _touched = null;
+            }
+            return _touched ?? (pointer.IsPresent ? pointer.ScreenPosition : (Vector2?)null);
+        }
+
         /// <summary>
         /// Exit, polled like the town names: this canvas has no uGUI EventSystem, so the Button's
         /// own onClick never fires — a click on Exit did nothing and the player's map could only be
         /// left by keyboard (TASK-803). Left closes; right is the button's help (UI_full_map @0x70f60).
         /// </summary>
-        private void PollExitButton(BakAgain.UI.InputCore.IPointer pointer) {
+        private void PollExitButton(BakAgain.UI.InputCore.IPointer pointer, Vector2? at) {
             if (_onExit == null || _exitButton == null || !_exitButton.gameObject.activeInHierarchy
-                || pointer == null || !pointer.CanPoint
+                || at == null
                 || !RectTransformUtility.RectangleContainsScreenPoint(
-                    _exitButton.rectTransform, pointer.ScreenPosition, null)) {
+                    _exitButton.rectTransform, at.Value, null)) {
                 return;
             }
             if (pointer.Primary.ReleasedThisFrame) {
@@ -618,6 +647,7 @@ namespace BakAgain.UI.FullMap {
             }
             DrawNotes();
             _hoverTown = -1;
+            _touched = null;
             DrawTownLabel(-1);
             _hoverEnabled = _onExit != null;
             PushInputLayer();

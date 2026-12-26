@@ -35,6 +35,21 @@ public class FullMapTownHoverTests {
     }
 
     [Fact]
+    public void AFingerNearATownFindsIt_FarFromAnyFindsNothing() {
+        Assert.Equal(0, Towns().TownNear(400, 660));
+        Assert.Equal(1, Towns().TownNear(1060, 290));
+        Assert.Equal(-1, Towns().TownNear(700, 450));
+    }
+
+    [Fact]
+    public void BetweenTwoTownsAFingerFindsTheNearer() {
+        FullMapTowns towns = Towns();
+        towns.Towns.Add(new FullMapTown { Name = "Sarth", X = 450, Y = 600 });
+        Assert.Equal(0, towns.TownNear(420, 600));
+        Assert.Equal(2, towns.TownNear(445, 600));
+    }
+
+    [Fact]
     public void TheLabelIsCentredOverTheTownOneLabelHeightAbove() {
         (int centreX, int top) = Towns().LabelPlacement(0, labelHeight: 66);
         Assert.Equal(400 + 15 / 2, centreX);
