@@ -167,7 +167,7 @@ namespace BakAgain.UI.InputCore {
         System.Collections.Generic.IReadOnlyList<PointerFinger> IPointer.Fingers {
             get {
                 _fingers.Clear();
-                if (InputGate.PointerBlocked) {
+                if (InputGate.PointerBlocked || !UnityEngine.InputSystem.EnhancedTouch.EnhancedTouchSupport.enabled) {
                     return _fingers;
                 }
                 // Enhanced Touch: Unity's polling API for several fingers (enabled in the constructor).
