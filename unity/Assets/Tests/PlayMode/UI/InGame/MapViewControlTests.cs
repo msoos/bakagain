@@ -136,6 +136,17 @@ namespace BakAgain.Tests.PlayMode.UI.InGame {
         }
 
         [UnityTest]
+        public IEnumerator TheGroundTurnsWithTheFingers() {
+            Send<PointerDownEvent>(1, Centre - new Vector2(50f, 0f), touch: true);
+            Send<PointerDownEvent>(2, Centre + new Vector2(50f, 0f), touch: true);
+            Send<PointerMoveEvent>(2, Centre + new Vector2(50f, 20f), touch: true);
+            // Clockwise fingers: the camera turns counter-clockwise, which is a growing engine yaw.
+            Assert.Greater(_view.Turn, 0);
+            Assert.Less(_view.Turn, 0x8000);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator ARightClickOrAStillLongPressPlacesANoteAndNothingElseDoes() {
             var placed = new List<Vector2>();
             _view.PressedInPlace = placed.Add;

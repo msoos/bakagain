@@ -367,7 +367,7 @@ namespace BakAgain.UI.InGame {
             _movement = movement;
             _movementDriver = new ClassicMovementDriver(_document, movement, _gameplay, _pointer,
                 continuous: () => GameOptions.IsOn(EnhancedFeature.ContinuousMovement));
-            _look = new MouseLookDriver(_pointer, _enhancedLayout);
+            _look = new MouseLookDriver(_pointer, _enhancedLayout, fingerPullsView: true);
             _combatCamera = new CombatCameraInput(_pointer, _enhancedLayout, _combatLayout);
             // The world arrives after the REQ is built, so the button's first honest state is here.
             RefreshFollowRoadButton();

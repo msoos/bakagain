@@ -92,6 +92,24 @@ namespace BakAgain.Tests.Editor.UI {
         }
 
         [Test]
+        public void WhenTheFingerPullsTheView_ItTurnsAgainstTheFinger_AMouseStillTurnsWithIt() {
+            _d = new MouseLookDriver(_p, new EnhancedTravelLayout(), fingerPullsView: true);
+            _p.IsPresent = false; _p.CanPointOverride = true;
+            _p.Fingers.Add(new PointerFinger(1, Vector2.zero, Vector2.zero));
+            _d.Tick(true, World);
+            _p.Fingers[0] = new PointerFinger(1, new Vector2(40, 40), new Vector2(40, 40));
+            Vector2 look = _d.Tick(true, World);
+            Assert.Less(look.x, 0f);
+            Assert.Less(look.y, 0f);
+
+            _p.Fingers.Clear();
+            _p.IsPresent = true;
+            _d.Tick(true, World);
+            Frame(true, Vector2.zero, pressed: true);
+            Assert.Greater(Frame(true, new Vector2(40, 0)).x, 0f);
+        }
+
+        [Test]
         public void LookingUpAndDownIsSlowerThanTurning() {
             Frame(true, Vector2.zero, pressed: true);
             Frame(true, new Vector2(20, 0));

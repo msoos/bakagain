@@ -23,13 +23,17 @@ namespace BakAgain.UI.InGame {
         private readonly System.Collections.Generic.HashSet<int> _seenNow = new System.Collections.Generic.HashSet<int>();
 
         private readonly bool _primary;
+        private readonly bool _fingerPullsView;
 
         /// <param name="primary">Mouse: look with the LEFT button instead of the right (Enhanced combat's
         /// orbit takes both). Touch is unaffected.</param>
-        public MouseLookDriver(IPointer pointer, EnhancedTravelLayout layout, bool primary = false) {
+        /// <param name="fingerPullsView">Touch: the scenery follows the finger, so the view turns against it.</param>
+        public MouseLookDriver(IPointer pointer, EnhancedTravelLayout layout, bool primary = false,
+                bool fingerPullsView = false) {
             _pointer = pointer;
             _layout = layout;
             _primary = primary;
+            _fingerPullsView = fingerPullsView;
         }
 
         public bool Dragging { get; private set; }
@@ -111,7 +115,7 @@ namespace BakAgain.UI.InGame {
                 _armed = Dragging = false;
                 return Vector2.zero;
             }
-            return Follow(delta.Value);
+            return _fingerPullsView ? -Follow(delta.Value) : Follow(delta.Value);
         }
 
         private Vector2 Follow(Vector2 d) {

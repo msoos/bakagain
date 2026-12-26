@@ -151,7 +151,7 @@ namespace BakAgain.UI.InGame {
             _pointers[e.pointerId] = e.position;
             (float d, float angle, Vector2 mid) = Pair();
             DragBy(mid - midBefore);
-            TurnBy(Mathf.DeltaAngle(_twistLast, angle));
+            TurnBy(-Mathf.DeltaAngle(_twistLast, angle));   // the ground turns with the fingers, so the camera against them
             _twistLast = angle;
             if (_pinchBase > 0f && d / _pinchBase >= _layout.PinchStepRatio) {
                 _zoomStep(-1);
@@ -189,7 +189,7 @@ namespace BakAgain.UI.InGame {
             Pan += -right * (panelDelta.x * 2f * halfW / w) + up * (panelDelta.y * 2f * halfH / h);
         }
 
-        // Panel degrees, clockwise positive (panel y runs down).
+        // The camera's turn in degrees, clockwise positive.
         private void TurnBy(float degrees) {
             Turn = (Turn - Mathf.RoundToInt(degrees / 360f * FullTurn)) & (FullTurn - 1);
         }
